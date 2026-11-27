@@ -22,20 +22,12 @@ slots:
       - /
 
 parts:
-  kvantum:
+  lxqt-build-tools:
     plugin: cmake
-    source: https://github.com/tsujan/Kvantum.git
-    source-tag: V1.1.9
-    source-subdir: Kvantum
+    source: https://github.com/lxqt/lxqt-build-tools.git
+    source-tag: 2.5.0
     build-snaps: &build-snaps
       - kde-qt6-core24-sdk
-    build-packages:
-      - cmake
-      - make
-      - libgl-dev
-      - libglu1-mesa-dev
-      - libfreetype6-dev
-      - libxkbcommon-dev
     build-environment: &build-environment
       - PATH: /snap/kde-qt6-core24-sdk/current/usr/bin:/snap/kf6-core24-sdk/current/usr/bin${PATH:+:$PATH}
       - XDG_DATA_DIRS: $CRAFT_STAGE/usr/share:/snap/kde-qt6-core24-sdk/current/usr/share:/snap/kf6-core24-sdk/current/usr/share:/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}
@@ -45,66 +37,14 @@ parts:
       - CMAKE_FIND_ROOT_PATH: $CRAFT_STAGE;/snap/kde-qt6-core24-sdk/current;/snap/kf6-core24-sdk/current;/usr${CMAKE_FIND_ROOT_PATH:+;$CMAKE_FIND_ROOT_PATH}
     cmake-parameters:
       - -DCMAKE_INSTALL_PREFIX=/usr
-      - -DWITHOUT_KF=ON
-    override-pull: |
-      craftctl default
-      patch -p1 < $CRAFT_PROJECT_DIR/patch/fix_Kvantum_paths.patch
-    override-build: |
-      craftctl default
-      mkdir -p $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6/plugins/styles/
-      find $CRAFT_PART_INSTALL -name "libkvantum.so" -type f -exec mv -f {} $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6/plugins/styles/ \;
-      craftctl set version=$(date +%Y-%m-%d)
-    prime:
-      - -snap
-
-  kvantum-theme-lubuntu:
-    after: [kvantum]
-    plugin: dump
-    source: https://github.com/lubuntu-team/artwork.git
-    organize:
-      src/usr/share/Kvantum/Lubuntu: usr/share/Kvantum/Lubuntu
-    prime:
-      - usr/share/Kvantum/Lubuntu
-
-  lxqt-qtplugin:
-    after: [libdbusmenu-lxqt, libfm-qt, libqtxdg, lxqt-build-tools]
-    plugin: cmake
-    source: https://github.com/lxqt/lxqt-qtplugin.git
-    source-tag: 2.5.0
-    build-snaps: *build-snaps
-    build-environment: *build-environment
-    cmake-parameters:
-      - -DCMAKE_INSTALL_PREFIX=/usr
-    override-build: |
-      craftctl default
-      mkdir -p $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6/plugins/platformthemes/
-      find $CRAFT_PART_INSTALL -name "libqtlxqt.so" -type f -exec mv -f {} $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6/plugins/platformthemes/ \;
-    prime:
-      - -snap
     organize:
       snap/lxqt-support-core24/current/usr: usr
 
   libdbusmenu-lxqt:
+    after: [lxqt-build-tools]
     plugin: cmake
     source: https://github.com/lxqt/libdbusmenu-lxqt.git
     source-tag: 0.5.0
-    build-snaps: *build-snaps
-    build-environment: *build-environment
-    cmake-parameters:
-      - -DCMAKE_INSTALL_PREFIX=/usr
-    organize:
-      snap/lxqt-support-core24/current/usr: usr
-
-  libfm-qt:
-    after: [lxqt-build-tools, lxqt-menu-data]
-    plugin: cmake
-    source: https://github.com/lxqt/libfm-qt.git
-    source-tag: 2.5.0
-    build-packages:
-      - libglib2.0-dev
-      - pkg-config
-      - libmenu-cache-dev
-      - libexif-dev
     build-snaps: *build-snaps
     build-environment: *build-environment
     cmake-parameters:
@@ -142,13 +82,74 @@ parts:
     organize:
       snap/lxqt-support-core24/current/usr: usr
 
-  lxqt-build-tools:
+  libfm-qt:
+    after: [lxqt-build-tools, lxqt-menu-data]
     plugin: cmake
-    source: https://github.com/lxqt/lxqt-build-tools.git
+    source: https://github.com/lxqt/libfm-qt.git
     source-tag: 2.5.0
+    build-packages:
+      - libglib2.0-dev
+      - pkg-config
+      - libmenu-cache-dev
+      - libexif-dev
     build-snaps: *build-snaps
     build-environment: *build-environment
     cmake-parameters:
       - -DCMAKE_INSTALL_PREFIX=/usr
     organize:
       snap/lxqt-support-core24/current/usr: usr
+
+  lxqt-qtplugin:
+    after: [libdbusmenu-lxqt, libfm-qt, libqtxdg, lxqt-build-tools]
+    plugin: cmake
+    source: https://github.com/lxqt/lxqt-qtplugin.git
+    source-tag: 2.5.0
+    build-snaps: *build-snaps
+    build-environment: *build-environment
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+    override-build: |
+      craftctl default
+      mkdir -p $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6/plugins/platformthemes/
+      find $CRAFT_PART_INSTALL -name "libqtlxqt.so" -type f -exec mv -f {} $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6/plugins/platformthemes/ \;
+    prime:
+      - -snap
+    organize:
+      snap/lxqt-support-core24/current/usr: usr
+
+  kvantum:
+    plugin: cmake
+    source: https://github.com/tsujan/Kvantum.git
+    source-tag: V1.1.9
+    source-subdir: Kvantum
+    build-snaps: *build-snaps
+    build-packages:
+      - cmake
+      - make
+      - libgl-dev
+      - libglu1-mesa-dev
+      - libfreetype6-dev
+      - libxkbcommon-dev
+    build-environment: *build-environment
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DWITHOUT_KF=ON
+    override-pull: |
+      craftctl default
+      patch -p1 < $CRAFT_PROJECT_DIR/patch/fix_Kvantum_paths.patch
+    override-build: |
+      craftctl default
+      mkdir -p $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6/plugins/styles/
+      find $CRAFT_PART_INSTALL -name "libkvantum.so" -type f -exec mv -f {} $CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/qt6/plugins/styles/ \;
+      craftctl set version=$(date +%Y-%m-%d)
+    prime:
+      - -snap
+
+  kvantum-theme-lubuntu:
+    after: [kvantum]
+    plugin: dump
+    source: https://github.com/lubuntu-team/artwork.git
+    organize:
+      src/usr/share/Kvantum/Lubuntu: usr/share/Kvantum/Lubuntu
+    prime:
+      - usr/share/Kvantum/Lubuntu
